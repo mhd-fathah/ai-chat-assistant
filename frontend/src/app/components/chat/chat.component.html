@@ -1,0 +1,71 @@
+<div class="chat-container">
+  <div class="sidebar">
+    <h2>Yulubi Assistant</h2>
+    <p class="subtitle">Discover shops and get answers from your documents.</p>
+    
+    <div class="upload-section">
+      <h3>Document Context</h3>
+      <p class="help-text">Upload a PDF to let the AI answer questions based on its content.</p>
+      
+      <input type="file" #fileInput (change)="onFileSelected($event)" accept="application/pdf" style="display: none;">
+      <button class="upload-btn" (click)="fileInput.click()" [disabled]="isUploading">
+        <span *ngIf="!isUploading">📄 Select PDF</span>
+        <span *ngIf="isUploading">⏳ Uploading...</span>
+      </button>
+
+      <div *ngIf="uploadedDocumentName" class="active-document">
+        <span class="doc-icon">✔️</span>
+        <span class="doc-name">{{ uploadedDocumentName }}</span>
+        <button class="clear-btn" (click)="clearDocument()" title="Remove Document Context">✖</button>
+      </div>
+      
+      <div *ngIf="uploadError" class="error-message">
+        {{ uploadError }}
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-area">
+    <div class="messages-container" #scrollContainer>
+      
+      <div *ngIf="messages.length === 0" class="welcome-message">
+        <h1>Welcome to Yulubi AI</h1>
+        <p>Your intelligent shopping and document assistant.</p>
+        <p class="hint">Upload a PDF to ask specific questions, or just start chatting!</p>
+      </div>
+
+      <div class="message" *ngFor="let msg of messages" [ngClass]="msg.sender">
+        <div class="avatar" *ngIf="msg.sender === 'bot'">Y</div>
+        <div class="avatar user-avatar" *ngIf="msg.sender === 'user'">U</div>
+        <div class="content">
+          <p>{{ msg.text }}</p>
+          <span class="time">{{ msg.timestamp | date:'shortTime' }}</span>
+        </div>
+      </div>
+      
+      <div class="message bot loading" *ngIf="isLoading">
+        <div class="avatar">Y</div>
+        <div class="content">
+          <div class="typing-indicator">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <form (ngSubmit)="sendMessage()" class="chat-form">
+        <input 
+          type="text" 
+          name="message" 
+          [(ngModel)]="currentMessage" 
+          placeholder="Ask a question..." 
+          autocomplete="off"
+          [disabled]="isLoading">
+        <button type="submit" [disabled]="!currentMessage.trim() || isLoading">
+          Send ➔
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
